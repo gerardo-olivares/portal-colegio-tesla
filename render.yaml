@@ -1,0 +1,31 @@
+# Configuración de despliegue en Render (Blueprint)
+# Un solo servicio web: Express sirve la API (/api) y el frontend de React (client/dist).
+services:
+  - type: web
+    name: portal-colegio-tesla
+    runtime: node
+    plan: free
+    # 1) dependencias del backend  2) compila React dentro de client/dist
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: JWT_SECRET
+        generateValue: true          # Render genera una clave segura
+      - key: MONGODB_URI
+        sync: false                  # se captura a mano en el panel de Render
+      - key: CORS_ORIGINS
+        value: https://gerardo-olivares.github.io
+      - key: ADMIN_NOMBRE
+        value: Administración Colegio Tesla
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -1,0 +1,31 @@
+# Levanta la aplicación completa con una base de datos MongoDB local:
+#   docker compose up --build
+# Luego abre http://localhost:3000  (usuario admin: el de ADMIN_EMAIL / ADMIN_PASSWORD)
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - datos-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/colegio_tesla
+      JWT_SECRET: ${JWT_SECRET:-cambia_esta_clave_larga_para_docker_1234567890}
+      JWT_EXPIRES_IN: 8h
+      ADMIN_NOMBRE: Administración Colegio Tesla
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@colegiotesla.mx}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin2026tesla}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  datos-mongo:

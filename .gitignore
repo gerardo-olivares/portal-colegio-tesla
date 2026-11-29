@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Build del frontend (Render lo genera con npm run build)
+client/dist/
+
+# Reportes de pruebas
+coverage/
+
+# Variables de entorno (contienen credenciales)
+.env
+.env.*
+!.env.example
+
+# Logs y archivos del sistema
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor (se comparte solo la configuración de depuración)
+.vscode/*
+!.vscode/launch.json
+.idea/

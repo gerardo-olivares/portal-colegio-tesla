@@ -1,0 +1,46 @@
+# Integración continua: en cada push y pull request
+#  1. levanta un MongoDB de pruebas,
+#  2. ejecuta las pruebas unitarias, funcionales y de seguridad con cobertura,
+#  3. compila el frontend de React para confirmar que no tiene errores.
+# Render despliega automáticamente cuando el cambio llega a main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    name: Pruebas y build
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      MONGODB_URI_TEST: mongodb://127.0.0.1:27017/colegio_tesla_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+
+      - name: Instalar dependencias del backend
+        run: npm ci
+
+      - name: Pruebas (unitarias, funcionales y de seguridad)
+        run: npm run test:coverage
+
+      - name: Compilar el frontend
+        run: npm run build

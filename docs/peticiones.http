@@ -1,0 +1,138 @@
+### =============================================================
+### Peticiones de ejemplo — Portal Colegio Tesla (API v2)
+### Extensión "REST Client" de VS Code (botón "Send Request") o Postman.
+### =============================================================
+
+@base = http://localhost:3000/api
+# Producción:  https://portal-colegio-tesla.onrender.com/api
+
+### Estado del servidor
+GET {{base}}/health
+
+### -------- AUTENTICACIÓN --------
+
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@colegiotesla.mx", "password": "Admin2026tesla" }
+
+###
+@token = {{login.response.body.data.token}}
+
+### Perfil y permisos del usuario
+GET {{base}}/auth/perfil
+Authorization: Bearer {{token}}
+
+### Cambiar mi contraseña
+PATCH {{base}}/auth/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "actual": "Admin2026tesla", "nueva": "NuevaClave2027" }
+
+### -------- AVISOS (lectura pública) --------
+
+### Página 2, 5 por página
+GET {{base}}/avisos?pagina=2&limite=5
+
+### Próximos eventos ordenados por fecha
+GET {{base}}/avisos?eventos=proximos
+
+### Filtros combinados
+GET {{base}}/avisos?categoria=primaria&q=junta&desde=2026-12-01&hasta=2026-12-31
+
+### Detalle
+GET {{base}}/avisos/ID_DEL_AVISO
+
+### Crear (admin o personal)
+POST {{base}}/avisos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Festival navideño",
+  "contenido": "Los esperamos en el patio central a las 10:00.",
+  "categoria": "evento",
+  "fechaEvento": "2026-12-12",
+  "fijado": false
+}
+
+### Actualizar (el personal solo los suyos)
+PUT {{base}}/avisos/ID_DEL_AVISO
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fijado": true }
+
+### Eliminar
+DELETE {{base}}/avisos/ID_DEL_AVISO
+Authorization: Bearer {{token}}
+
+### -------- SOLICITUDES --------
+
+### Enviar (pública, formulario de contacto)
+POST {{base}}/solicitudes
+Content-Type: application/json
+
+{ "nombre": "María López", "email": "maria@correo.com", "telefono": "777 123 4567", "nivel": "preescolar", "mensaje": "Quisiera informes para segundo de preescolar." }
+
+### Listar con filtros y paginación (admin o personal)
+GET {{base}}/solicitudes?estado=nueva&nivel=preescolar&pagina=1&limite=10&orden=recientes
+Authorization: Bearer {{token}}
+
+### Detalle
+GET {{base}}/solicitudes/ID_DE_LA_SOLICITUD
+Authorization: Bearer {{token}}
+
+### Cambiar estado y notas
+PATCH {{base}}/solicitudes/ID_DE_LA_SOLICITUD
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "estado": "contactada", "notas": "Se enviaron costos por correo." }
+
+### Eliminar (solo admin)
+DELETE {{base}}/solicitudes/ID_DE_LA_SOLICITUD
+Authorization: Bearer {{token}}
+
+### -------- USUARIOS (solo admin) --------
+
+GET {{base}}/usuarios?rol=personal&activo=true&pagina=1
+Authorization: Bearer {{token}}
+
+###
+POST {{base}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Laura Martínez", "email": "coordinacion@colegiotesla.mx", "password": "Coordinacion2026", "rol": "personal" }
+
+###
+PATCH {{base}}/usuarios/ID_DEL_USUARIO
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "activo": false }
+
+### -------- CLIMA (API externa Open-Meteo) --------
+
+GET {{base}}/clima
+
+### Pronóstico para el día de un evento
+GET {{base}}/clima/2026-12-12
+
+### -------- PRUEBAS DE SEGURIDAD MANUALES --------
+
+### Inyección NoSQL en el login -> 400
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": { "$ne": null }, "password": { "$ne": null } }
+
+### Asignación masiva (campo "autor") -> 400
+POST {{base}}/avisos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Prueba", "contenido": "Intento de cambiar el autor.", "autor": "000000000000000000000000" }
