@@ -2,9 +2,14 @@ const mongoose = require('mongoose');
 const request = require('supertest');
 const Usuario = require('../src/models/Usuario');
 
-/* Conecta a la base de datos de pruebas y la deja vacía */
 const conectarBDPrueba = async () => {
-  await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(process.env.MONGODB_URI, {
+    serverSelectionTimeoutMS: 5000,
+    // Dentro de Jest el driver de MongoDB no puede cargar "os" con import() dinámico,
+    // envía los metadatos de conexión vacíos y MongoDB rechaza el handshake.
+    // Se le pasa el módulo directamente. (Solo afecta a las pruebas, no a producción.)
+    runtimeAdapters: { os: require('os') },
+  });
   await mongoose.connection.dropDatabase();
 };
 
